@@ -13,7 +13,7 @@ void push(Stack *pstack, Data x)
     Node *p = (Node *)malloc(sizeof(Node)); // Выделили память под новый узел
     if (p == NULL)
     {
-        return;
+        exit(1);
     }
     p->next = pstack->top;
     p->val = x;
@@ -76,4 +76,21 @@ void clear_stack(Stack *pstack)
     {
         pop(pstack);
     }
+}
+
+void edit_value(Stack *pstack, int number, Data value)
+{
+    Stack temp_stack;
+    init_stack(&temp_stack);
+    for (; number > 1; number--)
+    {
+        push(&temp_stack, pop(pstack));
+    }
+    pop(pstack);
+    push(pstack, value);
+    while(!is_empty(&temp_stack))
+    {
+        push(pstack, pop(&temp_stack));
+    }
+   
 }

@@ -17,6 +17,7 @@ Data pop(Stack *pstack);
 void push(Stack *pstack, Data x);
 void init_stack(Stack *pstack);
 int is_empty(Stack *pstack);
+void edit_value(Stack *pstack, int number, Data value);
 void clear_stack(Stack *pstack);
 void print_stack(Stack *pstack);
 int stack_size(Stack *pstack);
