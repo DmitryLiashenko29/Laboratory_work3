@@ -1,62 +1,103 @@
 #include "stack.h"
 #include "sort.h"
 #include <time.h>
-int main(){
-    // Stack stack;
-    // init_stack(&stack);
-    // printf("empty: %d\n", is_empty(&stack));
-    // if (!is_empty(&stack)){
-    //     pop(&stack);
-    // }
-    // push(&stack, 10);
+#include "input.h"
+#include <string.h>
 
-    // printf("size: %d\n", stack_size(&stack));
-    // print_stack(&stack);
-    // push(&stack, 15);
-    // print_stack(&stack);
-    // printf("size: %d \n", stack_size(&stack));
+#define INFILE "in.txt"
+#define SORTED_FILE "soted.txt"
 
-    // printf("верх стека: %d\n", get_peek(&stack));
-    // printf("empty: %d\n", is_empty(&stack));
-    // print_stack(&stack);
-    // push(&stack, 40);
-    // insertion_sort(&stack);
+int main(int argc, char* argv[])
+{
+    Stack temp_stack;
+    init_stack(&temp_stack);
+    while(1)
+    {
+        printf("Введите последовательность: \n");
+        int number = 0;
+        int problem;
+        while((problem = get_number(&number)) == NUM_OK)
+        {
+            push(&temp_stack, number);
+        }
+        if (problem == NUM_EOF){
+            printf("\nВвод завершен, последовательность прервана, введите снова\n");
+            clear_stack(&temp_stack);
+            clearerr(stdin);
+            continue;
+        }
 
-    // print_stack(&stack);
-    // printf("верх стека: %d\n", get_peek(&stack));
-    // print_stack(&stack);
-    // printf("pop: %d \n", pop(&stack));
-    // push(&stack, 5);
-    // printf("pop: %d \n", pop(&stack));
-    // print_stack(&stack);
-    // clear_stack(&stack);
-    // print_stack(&stack);
+        if (problem == NUM_EOL ){
+            if (!is_empty(&temp_stack))
+            {
+                break;
+            }
+            printf("Стек пуст, попробуйте еще раз\n");
+            continue;
+        }
 
-    srand(42);
-    Stack stack1;
-    init_stack(&stack1);
-    Stack stack2;
-    init_stack(&stack2);
-    Stack Merge;
-    init_stack(&Merge);
-    for(int i=0; i<10; i++){
-        push(&stack1, rand() % 100);
-        push(&stack2, rand() % 100);
+        switch(problem)
+        {
+            case NUM_RANGE : printf("Ошибка: число вне допустимого диапазона [%d, %d]\n", INT_MIN, INT_MAX); break;
+            case NUM_FORMAT: printf("Ошибка: Недопустимые символы\n"); break;
+        }
+        clear_stack(&temp_stack);
+
+        int c;
+        while ((c = getchar()) != '\n' && c!= EOF);
     }
-    printf("Stack1: ");
-    print_stack(&stack1);
-    printf("Stack2: ");
-    print_stack(&stack2);
-    insertion_sort(&stack1);
-    insertion_sort(&stack2);
-    printf("После сортировки\n");
-    printf("Stack1: ");
-    print_stack(&stack1);
-    printf("Stack2: ");
-    print_stack(&stack2);
+    Stack reverse_stack;
+    
+    init_stack(&reverse_stack);
+    while (!is_empty(&temp_stack))
+    {
+        push(&reverse_stack, pop(&temp_stack));
+    }
+    FILE *fp = fopen(INFILE, "w");
+    if (fp == NULL){
+        printf("Ошибка открытия файла: %s \n", strerror(errno));
+        exit(1);
+    }
+    write_file(fp, &reverse_stack);
+    if (fclose(fp) != 0)
+    {
+        printf("Не удалось закрыть файл\n");
+    }
 
-    merge(&stack1, &stack2, &Merge);
-    printf("Merge: ");
-    print_stack(&Merge);
+    errno = 0;
+    for (int i = 1; i < argc ; i++){
+        if (strcmp(argv[i], "--file") == 0)
+        {
+            int fl = 0;
+            if (i+1 >= argc){
+                printf("После --file должно идти название файла\n");
+                break;
+            }
+            if (argv[i+1][0] == '-' || argv[i+1][0] == '_'){
+                printf("Недопустимое имя файла\n");
+                break;
+            }
+            FILE *fp = fopen(argv[i+1], "r");
+            if (fp == NULL)
+            {
+                printf("Ошибка открытия файла: %s \n", strerror(errno));
+                break;
+            } 
+            print_file(fp);
+            fl = 1;
+            if (fclose(fp) != 0)
+            {
+                printf("Не удалось закрыть файл\n");
+                break;
+            }
+            if (fl == 1)
+            {
+                break;
+            }
+        }
+    }
 
+
+    return 0;
+   
 }
