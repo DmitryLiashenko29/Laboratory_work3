@@ -1,19 +1,45 @@
 #include "input.h"
 
-void write_file(FILE *fp, Stack *pstack)
+int write_file(char *filename, Stack *pstack)
 {
+    FILE *fp = fopen(filename, "w");
+    if (fp == NULL)
+    {
+        fprintf(stderr, "Ошибка открытия файла: %s \n", strerror(errno));
+        return OPEN_ERR;
+    }
     while (!is_empty(pstack)){
         fprintf(fp, "%d ", pop(pstack));
     }
-    printf("\n");
+    fprintf(fp,"\n");
+    if (fclose(fp) != 0)
+    {
+        fprintf(stderr, "Не удалось закрыть файл: %s \n", strerror(errno));
+        return CLOSE_ERR;
+    }
+    return OK;
+    
 }
 
-void print_file(FILE *fp){
+int print_file(char *filename){
+    FILE *fp;
+    fp = fopen(filename, "r");
+    if (fp == NULL)
+    {
+        fprintf(stderr, "Ошибка открытия файла: %s \n", strerror(errno));
+        return OPEN_ERR;
+    }
     Data num;
     while(fscanf(fp, "%d ", &num) == 1){
         printf("%d ", num);
     }
     printf("\n");
+    if (fclose(fp) != 0)
+    {
+        fprintf(stderr, "Не удалось закрыть файл: %s \n", strerror(errno));
+        return CLOSE_ERR;
+    }
+    return OK;
 }
 
 int get_number(int *result)
@@ -24,12 +50,14 @@ int get_number(int *result)
     do{
         c = getchar();
     } while (c == ' ' || c == '\t');
-
     if (c == EOF){
         return NUM_EOF;
     }
     if (c == '\n'){
-        return NUM_EOL;
+        return NUM_END;
+    }
+    if (c == '0'){
+        return WRONG_NUM;
     }
     if (c == '+' || c == '-'){
         if (c == '-' ){
@@ -62,7 +90,7 @@ int get_number(int *result)
         ungetc(c, stdin);
     }
     *result = number * sign;
-    return NUM_OK;
+    return OK;
 }
 
 

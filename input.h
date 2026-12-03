@@ -5,15 +5,17 @@
 #include <ctype.h>
 #include <errno.h>
 #include <limits.h>
-#define NUM_OK      0   /* число прочитано */
-#define NUM_EOL     1   /* конец строки (Enter) */
-#define NUM_EOF     2   /* конец ввода (Ctrl+D) */
-#define NUM_RANGE   3   /* число вне диапазона */
-#define NUM_FORMAT  4   /* недопустимый символ */
+#include <string.h>
+#define OK 0 
+#define NUM_END 1
+#define NUM_EOF 2
+#define NUM_RANGE 3
+#define NUM_FORMAT 4
+#define OPEN_ERR 5
+#define CLOSE_ERR 6
+#define WRONG_NUM 7
 
-
-int parse_sequence(char *seq, Stack *pstack);
-void write_file(FILE *fp, Stack *pstack);
-void print_file(FILE *fp);
+int write_file(char *filename, Stack *pstack);
+int print_file(char *filename);
 int get_number(int *result);
 #endif
