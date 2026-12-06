@@ -6,6 +6,8 @@
 #include <errno.h>
 #include <limits.h>
 #include <string.h>
+#include "sort.h"
+
 #define OK 0 
 #define NUM_END 1
 #define NUM_EOF 2
@@ -15,7 +17,15 @@
 #define CLOSE_ERR 6
 #define WRONG_NUM 7
 
+#define INSERTION_SORT 8
+#define MERGE_SORT 9
+#define MAX 70000
+#define STEP 1000
+
 int write_file(char *filename, Stack *pstack);
 int print_file(char *filename);
+int generate_file(char *filename, int size);
+int load_file(char *filename, Stack *pstack);
+double meashure_time(int func_number, Stack *source);
 int get_number(int *result);
 #endif

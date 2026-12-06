@@ -1,4 +1,6 @@
 #include "input.h"
+#include <time.h>
+
 
 int write_file(char *filename, Stack *pstack)
 {
@@ -92,6 +94,75 @@ int get_number(int *result)
     *result = number * sign;
     return OK;
 }
+
+int generate_file(char *filename, int size)
+{
+    FILE *fp;
+    fp = fopen(filename, "w");
+    if (fp == NULL){
+        fprintf(stderr, "Не удалось открыть файл: %s \n", strerror(errno));
+        return OPEN_ERR;
+    }
+    for (int i = 0; i < size; i++){
+        fprintf(fp, "%d ", rand());
+    }
+    fprintf(fp,"\n");
+    if (fclose(fp) != 0){
+        fprintf(stderr, "Не удалось закрыть файл: %s \n", strerror(errno));
+        return CLOSE_ERR;
+    }
+    return OK;
+}
+
+int load_file(char *filename, Stack *pstack)
+{
+    FILE *fp;
+    fp = fopen(filename, "r");
+    if (fp == NULL){
+        fprintf(stderr, "Не удалось открыть файл: %s \n", strerror(errno));
+        return OPEN_ERR;
+    }
+    int x;
+    while(fscanf(fp, "%d ", &x) == 1)
+    {
+        push(pstack, x);
+    }
+    if (fclose(fp) != 0){
+        fprintf(stderr, "Не удалось закрыть файл: %s \n", strerror(errno));
+        return CLOSE_ERR;
+    }
+    return OK;
+}
+
+double meashure_time(int func_number, Stack *source)
+{
+    Stack work;
+    init_stack(&work);
+    copy_stack(source, &work);
+
+    clock_t start = clock();
+    switch (func_number)
+    {
+        case INSERTION_SORT: 
+            insertion_sort(&work); 
+            break;
+        case MERGE_SORT:
+            merge_sort(&work);
+            break;
+    }
+    clock_t end = clock();
+    double time = (double)(end - start)/CLOCKS_PER_SEC;
+    clear_stack(&work);
+    return time;
+
+}
+
+
+
+
+
+
+
 
 
 
