@@ -21,6 +21,7 @@ void edit_value(Stack *pstack, int number, Data value);
 void clear_stack(Stack *pstack);
 void print_stack(Stack *pstack);
 int stack_size(Stack *pstack);
-Data get_peek(Stack *pstack);
+Data get_top(Stack *pstack);
+void copy_stack(Stack *src, Stack *dst);
 
 #endif 

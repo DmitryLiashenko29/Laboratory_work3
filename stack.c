@@ -2,6 +2,10 @@
 
 void print_stack(Stack *pstack)
 {
+    if (pstack == NULL)
+    {
+        return;
+    }
     for(Node *node = pstack->top; node!= NULL; node = node->next){
         printf("%d ", node->val);
     }
@@ -10,9 +14,9 @@ void print_stack(Stack *pstack)
 
 void push(Stack *pstack, Data x)
 {
-    Node *p = (Node *)malloc(sizeof(Node)); // Выделили память под новый узел
+    Node *p = (Node *)malloc(sizeof(Node));
     if (p == NULL)
-    {
+{
         exit(1);
     }
     p->next = pstack->top;
@@ -30,12 +34,13 @@ int is_empty(Stack *pstack)
     return (pstack->top == NULL) ? 1 : 0;
 }
 
-Data get_peek(Stack *pstack)
+Data get_top(Stack *pstack)
 {
     if (!is_empty(pstack))
     {
-        Node *node = pstack->top;
-        return node->val;
+        Data num = pop(pstack);
+        push(pstack, num);
+        return num;
     }
     return INT_MIN;
 }
@@ -92,5 +97,18 @@ void edit_value(Stack *pstack, int number, Data value)
     {
         push(pstack, pop(&temp_stack));
     }
-   
+}
+
+void copy_stack(Stack *stack1, Stack *stack2){
+    Stack temp;
+    init_stack(&temp);
+
+    while (!is_empty(stack1)){
+        push(&temp, pop(stack1));
+    }
+    while (!is_empty(&temp)){
+        Data x = pop(&temp);
+        push(stack1, x);
+        push (stack2, x);
+    }
 }
