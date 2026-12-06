@@ -72,45 +72,51 @@ int main(int argc, char* argv[])
         }
     }
     errno = 0;
+
     if (fill == 1)
     {
-        FILE *fp = fopen("times2.txt", "w");
-        if (fp == NULL)
+        for(int j = 1; j <= 5; j++)
         {
-            fprintf(stderr, "Oшибка открытия: %s\n", strerror(errno));
-            exit(OPEN_ERR);
-        }
-        fprintf(fp, "n mеrge_sort insertion_sort\n");
-        for (int n = MAX; n>=STEP; n -= STEP)
-        {
-            
             char filename[NAME_SIZE];
-            snprintf(filename, sizeof(filename), "tests/test_%d.txt", n);
-            printf("Идет обработка файла %s: ", filename);
-            int problem = generate_file(filename, n);
-            if (problem != OK) {
-                exit(problem);
+            snprintf(filename, sizeof(filename), "times%d.txt", j);
+            FILE *fp = fopen(filename, "w");
+            if (fp == NULL)
+            {
+                fprintf(stderr, "Oшибка открытия: %s\n", strerror(errno));
+                exit(OPEN_ERR);
             }
-            Stack test; 
-            init_stack (&test);
-            problem = load_file(filename, &test);
-            if (problem != OK){
-                exit(problem);
-            } 
+            fprintf(fp, "n mеrge_sort insertion_sort\n");
+            for (int n = MAX; n >= STEP1; n -= get_step(n))
+            {
+                char filename[NAME_SIZE];
+                snprintf(filename, sizeof(filename), "tests/test_%d.txt", n);
+                printf("Идет обработка файла %s: ", filename);
+                int problem = generate_file(filename, n);
+                if (problem != OK) {
+                    exit(problem);
+                }
+                Stack test; 
+                init_stack (&test);
+                problem = load_file(filename, &test);
+                if (problem != OK){
+                    exit(problem);
+                } 
 
-            double time_merge = meashure_time(MERGE_SORT, &test);
-            double time_insertion = meashure_time(INSERTION_SORT, &test);
-            fprintf(fp, "%d %f %f\n", n, time_merge, time_insertion);
-            clear_stack(&test);
-            printf("%f %f\n", time_insertion, time_merge);
-        }
-        if (fclose(fp) != 0)
-        {
-            fprintf(stderr, "Не удалось закрыть файл: %s \n", strerror(errno));
-            return CLOSE_ERR;
+                double time_merge = meashure_time(MERGE_SORT, &test);
+                double time_insertion = meashure_time(INSERTION_SORT, &test);
+                fprintf(fp, "%d %f %f\n", n, time_merge, time_insertion);
+                clear_stack(&test);
+                printf("%f %f\n", time_insertion, time_merge);
+            }
+            if (fclose(fp) != 0)
+            {
+                fprintf(stderr, "Не удалось закрыть файл: %s \n", strerror(errno));
+                return CLOSE_ERR;
+            }
         }
         return 0;
     }
+
     while (1)
     {
         Stack temp_stack;

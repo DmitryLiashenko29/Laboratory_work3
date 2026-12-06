@@ -20,7 +20,13 @@ int write_file(char *filename, Stack *pstack)
         return CLOSE_ERR;
     }
     return OK;
-    
+
+}
+int get_step(int n){
+    if (n > 30000 ){
+        return STEP3;
+    }
+    return n > STEP_THRESHOLD ?  STEP2 : STEP1;
 }
 
 int print_file(char *filename){
