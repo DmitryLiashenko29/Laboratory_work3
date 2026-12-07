@@ -1,22 +1,24 @@
 #include "stack.h"
-void push(Stack *pstack, Data x)
+int push(Stack *pstack, int x)
 {
     Node *p = (Node *)malloc(sizeof(Node));
     if (p == NULL)
     {
-        exit(1);
+        printf("Не удалось выделить память\n");
+        return 1;
     }
     p->val = x;
     p->next = pstack->top;
-    pstack->top = p; 
+    pstack->top = p;
+    return 0;
 }
 
-Data pop(Stack *pstack)
+int pop(Stack *pstack)
 {
     if (!is_empty(pstack))
     {
         Node *node = pstack->top;
-        Data res = node->val;
+        int res = node->val;
         pstack->top = node->next;
         free(node);
         return res;
@@ -29,9 +31,9 @@ void init_stack(Stack *pstack)
     pstack->top = NULL;
 }
 
-int is_empty(Stack *pstack)
+bool is_empty(Stack *pstack)
 {
-    return (pstack->top == NULL) ? 1 : 0;
+    return (pstack->top == NULL) ? true : false;
 }
 
 void print_stack(Stack *pstack)
@@ -43,7 +45,7 @@ void print_stack(Stack *pstack)
         return;
     }
     while (!is_empty(pstack)){
-        Data x = pop(pstack);
+        int x = pop(pstack);
         push(&temp, x);
         printf("%d ", x);
     }
@@ -52,18 +54,6 @@ void print_stack(Stack *pstack)
         push(pstack, pop(&temp));
     }
 }
-
-Data get_top(Stack *pstack)
-{
-    if (!is_empty(pstack))
-    {
-        Data num = pop(pstack);
-        push(pstack, num);
-        return num;
-    }
-    return INT_MIN;
-}
-
 
 
 int stack_size(Stack *pstack)
@@ -91,7 +81,7 @@ void clear_stack(Stack *pstack)
     }
 }
 
-void edit_value(Stack *pstack, int number, Data value)
+void edit_value(Stack *pstack, int number, int value)
 {
     Stack temp_stack;
     init_stack(&temp_stack);
@@ -107,16 +97,3 @@ void edit_value(Stack *pstack, int number, Data value)
     }
 }
 
-void copy_stack(Stack *stack1, Stack *stack2){
-    Stack temp;
-    init_stack(&temp);
-
-    while (!is_empty(stack1)){
-        push(&temp, pop(stack1));
-    }
-    while (!is_empty(&temp)){
-        Data x = pop(&temp);
-        push(stack1, x);
-        push (stack2, x);
-    }
-}
