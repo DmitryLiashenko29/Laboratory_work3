@@ -8,7 +8,7 @@ void insertion_sort(Stack *main_stack)
     init_stack(&temp);
     while(!is_empty(main_stack))
     {
-        while(!is_empty(&sorted_part) && (get_peek(&sorted_part) > get_peek(main_stack)))
+        while(!is_empty(&sorted_part) && (get_top(&sorted_part) > get_top(main_stack)))
         {
             push(&temp, pop(&sorted_part));
         }
@@ -29,7 +29,8 @@ void merge(Stack *sorted1, Stack *sorted2, Stack *merge_stack)
     init_stack(&temp);
     while(!is_empty(sorted1) && !is_empty(sorted2) )
     {
-        push(&temp,pop((get_peek(sorted1)< get_peek(sorted2)) ? sorted1 : sorted2 ));
+        Stack *best = (get_top(sorted1)< get_top(sorted2)) ? sorted1 : sorted2;
+        push(&temp,pop(best));
     }
 
     while (!is_empty(sorted1))
