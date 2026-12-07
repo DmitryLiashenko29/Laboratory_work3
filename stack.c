@@ -1,48 +1,14 @@
 #include "stack.h"
-
-void print_stack(Stack *pstack)
-{
-    if (pstack == NULL)
-    {
-        return;
-    }
-    for(Node *node = pstack->top; node!= NULL; node = node->next){
-        printf("%d ", node->val);
-    }
-    printf("\n");
-}
-
 void push(Stack *pstack, Data x)
 {
     Node *p = (Node *)malloc(sizeof(Node));
     if (p == NULL)
-{
+    {
         exit(1);
     }
-    p->next = pstack->top;
     p->val = x;
+    p->next = pstack->top;
     pstack->top = p; 
-}
-
-void init_stack(Stack *pstack)
-{
-    pstack->top = NULL;
-}
-
-int is_empty(Stack *pstack)
-{
-    return (pstack->top == NULL) ? 1 : 0;
-}
-
-Data get_top(Stack *pstack)
-{
-    if (!is_empty(pstack))
-    {
-        Data num = pop(pstack);
-        push(pstack, num);
-        return num;
-    }
-    return INT_MIN;
 }
 
 Data pop(Stack *pstack)
@@ -57,6 +23,48 @@ Data pop(Stack *pstack)
     }
     return INT_MIN;
 }
+
+void init_stack(Stack *pstack)
+{
+    pstack->top = NULL;
+}
+
+int is_empty(Stack *pstack)
+{
+    return (pstack->top == NULL) ? 1 : 0;
+}
+
+void print_stack(Stack *pstack)
+{
+    Stack temp;
+    init_stack(&temp);
+    if (pstack == NULL)
+    {
+        return;
+    }
+    while (!is_empty(pstack)){
+        Data x = pop(pstack);
+        push(&temp, x);
+        printf("%d ", x);
+    }
+    printf("\n");
+    while (!is_empty(&temp)){
+        push(pstack, pop(&temp));
+    }
+}
+
+Data get_top(Stack *pstack)
+{
+    if (!is_empty(pstack))
+    {
+        Data num = pop(pstack);
+        push(pstack, num);
+        return num;
+    }
+    return INT_MIN;
+}
+
+
 
 int stack_size(Stack *pstack)
 {
