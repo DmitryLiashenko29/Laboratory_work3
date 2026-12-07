@@ -2,9 +2,9 @@
 #include <time.h>
 
 
-int write_file(char *filename, Stack *pstack)
+int write_file(char *filename, Stack *pstack, char *mode)
 {
-    FILE *fp = fopen(filename, "w");
+    FILE *fp = fopen(filename, mode);
     if (fp == NULL)
     {
         fprintf(stderr, "Ошибка открытия файла: %s \n", strerror(errno));
@@ -22,12 +22,7 @@ int write_file(char *filename, Stack *pstack)
     return OK;
 
 }
-int get_step(int n){
-    if (n > 30000 ){
-        return STEP3;
-    }
-    return n > STEP_THRESHOLD ?  STEP2 : STEP1;
-}
+
 
 int print_file(char *filename){
     FILE *fp;
@@ -37,11 +32,18 @@ int print_file(char *filename){
         fprintf(stderr, "Ошибка открытия файла: %s \n", strerror(errno));
         return OPEN_ERR;
     }
-    Data num;
-    while(fscanf(fp, "%d ", &num) == 1){
-        printf("%d ", num);
+    int c;
+    printf("Предыдущая последовательность: ");
+    while ((c = fgetc(fp)) != EOF && c != '\n') {
+        putchar(c);
     }
-    printf("\n");
+    putchar('\n');
+
+    printf("Отсортированная последовательность: ");
+    while ((c = fgetc(fp)) != EOF && c != '\n') {
+        putchar(c);
+    }
+    putchar('\n');
     if (fclose(fp) != 0)
     {
         fprintf(stderr, "Не удалось закрыть файл: %s \n", strerror(errno));
@@ -162,8 +164,19 @@ double meashure_time(int func_number, Stack *source)
     return time;
 
 }
+int get_step(int n){
+    if (n > THRESHOLD3){
+        return STEP3;
+    }
+    else if( n > THRESHOLD2){
+        return STEP2;
+    }
+    else if(n > THRESHOLD1){
+        return STEP1;
+    }
+    return STEP0;
 
-
+}
 
 
 

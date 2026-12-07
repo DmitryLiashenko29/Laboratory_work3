@@ -53,16 +53,13 @@ int main(int argc, char* argv[])
                 fprintf(stderr, "После --file должно идти название файла\n");
                 exit(1);
             }
-            if (argv[i+1][0] == '-'){
-                fprintf(stderr, "Недопустимое имя файла\n");
-                exit(2);
-            }
-            printf("Предыдущая последовательность: ");
             int error = print_file(argv[i+1]);
-            if (error == OPEN_ERR){
-                printf("Предыдущей последовательности нет, файл пуст\n");
+
+            if (error == OPEN_ERR ){
+                printf("Предыдущей последовательности нет, файл %s пуст\n", argv[i + 1]);
+                exit(OPEN_ERR);
             }
-            if (error == CLOSE_ERR){
+            if (error == CLOSE_ERR ){
                 exit(CLOSE_ERR);
             }
             break;
@@ -73,12 +70,13 @@ int main(int argc, char* argv[])
     }
     errno = 0;
 
+
     if (fill == 1)
     {
         for(int j = 1; j <= 5; j++)
         {
             char filename[NAME_SIZE];
-            snprintf(filename, sizeof(filename), "times%d.txt", j);
+            snprintf(filename, sizeof(filename), "timings/little_times%d.txt", j);
             FILE *fp = fopen(filename, "w");
             if (fp == NULL)
             {
@@ -86,7 +84,7 @@ int main(int argc, char* argv[])
                 exit(OPEN_ERR);
             }
             fprintf(fp, "n mеrge_sort insertion_sort\n");
-            for (int n = MAX; n >= STEP1; n -= get_step(n))
+            for (int n = MAX; n >= STEP0; n -= get_step(n))
             {
                 char filename[NAME_SIZE];
                 snprintf(filename, sizeof(filename), "tests/test_%d.txt", n);
@@ -183,8 +181,8 @@ int main(int argc, char* argv[])
         print_stack(&sorted_stack);
         printf("\n");
 
-        write_file(INFILE, &reverse_stack);
-        write_file(SORTED_FILE, &sorted_stack);
+        write_file(INFILE, &reverse_stack, "w");
+        write_file(INFILE, &sorted_stack, "a");
 
         int a = ask();
         if (a == 1 || a == 3)

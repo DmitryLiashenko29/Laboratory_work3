@@ -19,13 +19,17 @@
 
 #define INSERTION_SORT 8
 #define MERGE_SORT 9
-#define MAX 70000
-#define STEP1 1000
-#define STEP2 2000
-#define STEP3 5000
-#define STEP_THRESHOLD 20000
+#define MAX 10000
 
-int write_file(char *filename, Stack *pstack);
+#define STEP0 2
+#define STEP1 10
+#define STEP2 50
+#define STEP3 1000
+#define THRESHOLD1 20
+#define THRESHOLD2 100
+#define THRESHOLD3 1000
+
+int write_file(char *filename, Stack *pstack, char *mode);
 int print_file(char *filename);
 int generate_file(char *filename, int size);
 int load_file(char *filename, Stack *pstack);
