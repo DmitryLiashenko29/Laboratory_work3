@@ -1,81 +1,108 @@
 #include "stack.h"
 
-void insertion_sort(Stack *main_stack)
+void insertion_sort(Stack *main)
 {
-    Stack sorted_part;
-    init_stack(&sorted_part);
+    Stack sorted;
+    sorted.top = NULL;
     Stack temp;
-    init_stack(&temp);
-    while(!is_empty(main_stack))
+    temp.top = NULL;
+    while (main->top != NULL)
     {
-        while(!is_empty(&sorted_part) && (get_top(&sorted_part) > get_top(main_stack)))
+        int main_elem = pop(main);
+        while (sorted.top != NULL)
         {
-            push(&temp, pop(&sorted_part));
+            int sorted_elem = pop(&sorted);
+            if (sorted_elem <= main_elem)
+            {
+                push(&sorted, sorted_elem);
+                break;
+            }
+            push(&temp, sorted_elem);
         }
-        push(&sorted_part, pop(main_stack));
+        push(&sorted, main_elem);
 
-        while (!is_empty(&temp)){
-            push(&sorted_part, pop(&temp));
+        while (temp.top != NULL)
+        {
+            push(&sorted, pop(&temp));
         }
     }
-    while (!is_empty(&sorted_part)){
-        push(main_stack, pop(&sorted_part));
+    while (sorted.top != NULL)
+    {
+        push(main, pop(&sorted));
     }
 }
 
 void merge(Stack *sorted1, Stack *sorted2, Stack *merge_stack)
 {
     Stack temp;
-    init_stack(&temp);
-    while(!is_empty(sorted1) && !is_empty(sorted2) )
+    temp.top = NULL;
+    while (sorted1->top != NULL && sorted2->top != NULL)
     {
-        Stack *best = (get_top(sorted1)< get_top(sorted2)) ? sorted1 : sorted2;
-        push(&temp,pop(best));
+        int elem1 = pop(sorted1);
+        int elem2 = pop(sorted2);
+        if (elem1 < elem2)
+        {
+            push(&temp, elem1);
+            push(sorted2, elem2);
+        }
+        else
+        {
+            push(&temp, elem2);
+            push(sorted1, elem1);
+        }
     }
 
-    while (!is_empty(sorted1))
+    while (sorted1->top != NULL)
     {
         push(&temp, pop(sorted1));
     }
 
-    while (!is_empty(sorted2))
+    while (sorted2->top != NULL)
     {
         push(&temp, pop(sorted2));
     }
 
-    while(!is_empty(&temp))
+    while (temp.top != NULL)
     {
         push(merge_stack, pop(&temp));
     }
 }
 
-void split_stack(Stack *pstack, Stack *left_stack, Stack *right_stack){
-    int n = stack_size(pstack);
-    int k = n/2;
-    while (k > 0){
-        push (left_stack, pop(pstack));
-        k--;
-    }
-    while (!is_empty(pstack)){
-        push (right_stack, pop(pstack));
+void split_stack(Stack *pstack, Stack *left_stack, Stack *right_stack)
+{
+    while (pstack->top != NULL)
+    {
+        push(left_stack, pop(pstack));
+        if (pstack->top != NULL)
+        {
+            push(right_stack, pop(pstack));
+        }
     }
 }
 
-
 void merge_sort(Stack *pstack)
 {
-    if (stack_size(pstack) <= 1){
+    if (pstack->top == NULL)
+    {
         return;
     }
+    int x = pop(pstack);
+    bool empty = (pstack->top == NULL);
+    push(pstack, x);
+    if (empty)
+    {
+        return;
+    }
+
     Stack left_stack;
-    init_stack(&left_stack);
+    left_stack.top = NULL;
     Stack right_stack;
-    init_stack(&right_stack);
+    right_stack.top = NULL;
 
     split_stack(pstack, &left_stack, &right_stack);
 
     merge_sort(&left_stack);
     merge_sort(&right_stack);
-    
+
     merge(&left_stack, &right_stack, pstack);
 }
