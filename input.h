@@ -1,5 +1,4 @@
-#ifndef INPUT
-#define INPUT
+#pragma once
 #include "stack.h"
 #include <stdio.h>
 #include <ctype.h>
@@ -36,4 +35,3 @@ int load_file(char *filename, Stack *pstack);
 double meashure_time(int func_number, Stack *source);
 int get_number(int *result);
 int get_step(int n);
-#endif
