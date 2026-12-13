@@ -74,23 +74,27 @@ int main(int argc, char *argv[])
         {
             char filename[NAME_SIZE];
             snprintf(filename, sizeof(filename), "timings/little_times%d.txt", j);
+
             FILE *fp = fopen(filename, "w");
             if (fp == NULL)
             {
                 fprintf(stderr, "Oшибка открытия: %s\n", strerror(errno));
                 exit(OPEN_ERR);
             }
+
             fprintf(fp, "n mеrge_sort insertion_sort\n");
             for (int n = MAX; n >= STEP0; n -= get_step(n))
             {
                 char filename[NAME_SIZE];
                 snprintf(filename, sizeof(filename), "tests/test_%d.txt", n);
                 printf("Идет обработка файла %s: ", filename);
+
                 int problem = generate_file(filename, n);
                 if (problem != OK)
                 {
                     exit(problem);
                 }
+
                 Stack test;
                 test.top = NULL;
                 problem = load_file(filename, &test);
@@ -98,17 +102,22 @@ int main(int argc, char *argv[])
                 {
                     exit(problem);
                 }
+
                 double time_merge = meashure_time(MERGE_SORT, &test);
+
                 problem = load_file(filename, &test);
                 if (problem != OK)
                 {
                     exit(problem);
                 }
+
                 double time_insertion = meashure_time(INSERTION_SORT, &test);
+
                 fprintf(fp, "%d %f %f\n", n, time_merge, time_insertion);
                 clear_stack(&test);
                 printf("%f %f\n", time_insertion, time_merge);
             }
+
             if (fclose(fp) != 0)
             {
                 fprintf(stderr, "Не удалось закрыть файл: %s \n", strerror(errno));
@@ -166,7 +175,6 @@ int main(int argc, char *argv[])
                     break;
             }
             clear_stack(&temp_stack);
-
             int c;
             while ((c = getchar()) != '\n' && c != EOF)
                 ;
@@ -184,17 +192,38 @@ int main(int argc, char *argv[])
             push(&sorted_stack, elem);
         }
 
+        char str[MAX];
         printf("Исходная последовательность: ");
-        print_stack(&reverse_stack);
-        printf("\n");
+        char *line = print_stack(&reverse_stack, str, sizeof(str));
+        if (line != NULL){
+            printf("%s\n", line);
+        }
+        else
+        {
+            fprintf(stderr, "Не удалось собрать строку стека\n");
+        }
+
         printf("Сортировка методом прямого включения(вставки): ");
         insertion_sort(&sorted_stack);
-        print_stack(&sorted_stack);
-        printf("\n");
+        char *line2 = print_stack(&sorted_stack, str, sizeof(str));
+        if (line2 != NULL){
+            printf("%s\n", line2);
+        }
+        else
+        {
+            fprintf(stderr, "Не удалось собрать строку стека\n");
+        }
+
         printf("Сортировка Слиянием: ");
         merge_sort(&sorted_stack);
-        print_stack(&sorted_stack);
-        printf("\n");
+        char *line3 = print_stack(&sorted_stack, str, sizeof(str));
+        if (line3 != NULL){
+            printf("%s\n", line3);
+        }
+        else
+        {
+            fprintf(stderr, "Не удалось собрать строку стека\n");
+        }
 
         write_file(INFILE, &reverse_stack, "w");
         write_file(INFILE, &sorted_stack, "a");

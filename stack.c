@@ -36,25 +36,36 @@ bool is_empty(Stack *pstack)
     return (pstack->top == NULL) ? true : false;
 }
 
-void print_stack(Stack *pstack)
+char *print_stack(Stack *pstack, char *str_stack, size_t s)
 {
     Stack temp;
     temp.top = NULL;
-    if (pstack == NULL)
+    if (pstack == NULL || s == 0)
     {
-        return;
+        return NULL;
     }
+    bool fl = true;
+    str_stack[0] = '\0';
+    size_t used = 0;
     while (pstack->top != NULL)
     {
         int x = pop(pstack);
         push(&temp, x);
-        printf("%d ", x);
+        size_t r = s - used;
+        int n = snprintf(str_stack + used, r, "%d ", x);
+        if (n < 0  || (size_t)n >= r)
+        {
+            fl = false;
+            break;
+        }
+        used += (size_t)n;
     }
-    printf("\n");
+
     while (temp.top != NULL)
     {
         push(pstack, pop(&temp));
     }
+    return fl ? str_stack : NULL;
 }
 
 void clear_stack(Stack *pstack)
