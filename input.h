@@ -2,19 +2,18 @@
 #include "stack.h"
 #include <stdio.h>
 #include <ctype.h>
-#include <errno.h>
 #include <limits.h>
 #include <string.h>
 #include "sort.h"
-
-#define OK 0 
-#define NUM_END 1
-#define NUM_EOF 2
-#define NUM_RANGE 3
-#define NUM_FORMAT 4
-#define OPEN_ERR 5
-#define CLOSE_ERR 6
-#define WRONG_NUM 7
+enum {
+    OK = 0,
+    NUM_END = 1,
+    NUM_RANGE = 3,
+    NUM_FORMAT = 4,
+    OPEN_ERR = 5,
+    CLOSE_ERR = 6,
+    WRONG_NUM = 7,
+};
 
 #define INSERTION_SORT 8
 #define MERGE_SORT 9

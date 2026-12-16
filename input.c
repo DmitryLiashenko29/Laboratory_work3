@@ -6,7 +6,6 @@ int write_file(char *filename, Stack *pstack, char *mode)
     FILE *fp = fopen(filename, mode);
     if (fp == NULL)
     {
-        fprintf(stderr, "Ошибка открытия файла: %s \n", strerror(errno));
         return OPEN_ERR;
     }
     while (pstack->top != NULL)
@@ -16,13 +15,11 @@ int write_file(char *filename, Stack *pstack, char *mode)
     fprintf(fp, "\n");
     if (fclose(fp) != 0)
     {
-        fprintf(stderr, "Не удалось закрыть файл: %s \n", strerror(errno));
         return CLOSE_ERR;
     }
     return OK;
 
 }
-
 
 int print_file(char *filename)
 {
@@ -30,7 +27,6 @@ int print_file(char *filename)
     fp = fopen(filename, "r");
     if (fp == NULL)
     {
-        fprintf(stderr, "Ошибка открытия файла: %s \n", strerror(errno));
         return OPEN_ERR;
     }
     int c;
@@ -49,7 +45,6 @@ int print_file(char *filename)
     putchar('\n');
     if (fclose(fp) != 0)
     {
-        fprintf(stderr, "Не удалось закрыть файл: %s \n", strerror(errno));
         return CLOSE_ERR;
     }
     return OK;
@@ -64,10 +59,6 @@ int get_number(int *result)
     {
         c = getchar();
     } while (c == ' ' || c == '\t');
-    if (c == EOF)
-    {
-        return NUM_EOF;
-    }
     if (c == '\n')
     {
         return NUM_END;
@@ -105,7 +96,7 @@ int get_number(int *result)
         number = number * 10 + digit;
         c = getchar();
     }
-    if (c != ' ' && c != '\t' && c != '\n' && c != EOF)
+    if (c != ' ' && c != '\t' && c != '\n' )
     {
         return NUM_FORMAT;
     }
@@ -123,7 +114,6 @@ int generate_file(char *filename, int size)
     fp = fopen(filename, "w");
     if (fp == NULL)
     {
-        fprintf(stderr, "Не удалось открыть файл: %s \n", strerror(errno));
         return OPEN_ERR;
     }
     for (int i = 0; i < size; i++)
@@ -133,7 +123,6 @@ int generate_file(char *filename, int size)
     fprintf(fp, "\n");
     if (fclose(fp) != 0)
     {
-        fprintf(stderr, "Не удалось закрыть файл: %s \n", strerror(errno));
         return CLOSE_ERR;
     }
     return OK;
@@ -145,17 +134,15 @@ int load_file(char *filename, Stack *pstack)
     fp = fopen(filename, "r");
     if (fp == NULL)
     {
-        fprintf(stderr, "Не удалось открыть файл: %s \n", strerror(errno));
         return OPEN_ERR;
     }
-    int x;
+    int x = 0;
     while (fscanf(fp, "%d ", &x) == 1)
     {
         push(pstack, x);
     }
     if (fclose(fp) != 0)
     {
-        fprintf(stderr, "Не удалось закрыть файл: %s \n", strerror(errno));
         return CLOSE_ERR;
     }
     return OK;
@@ -163,7 +150,8 @@ int load_file(char *filename, Stack *pstack)
 
 double meashure_time(int func_number, Stack *work)
 {
-    clock_t start = clock();
+    struct timespec start, end;
+    clock_gettime(CLOCK_MONOTONIC_RAW, &start);
     switch (func_number)
     {
         case INSERTION_SORT:
@@ -173,12 +161,13 @@ double meashure_time(int func_number, Stack *work)
             merge_sort(work);
             break;
     }
-    clock_t end = clock();
-    double time = (double)(end - start) / CLOCKS_PER_SEC;
+    
+    clock_gettime(CLOCK_MONOTONIC_RAW, &end);
+    double time = (end.tv_sec - start.tv_sec) + (end.tv_nsec - start.tv_nsec) / 1e9;
     clear_stack(work);
     return time;
-
 }
+
 int get_step(int n)
 {
     if (n > THRESHOLD3)
