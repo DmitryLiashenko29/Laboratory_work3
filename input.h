@@ -3,8 +3,7 @@
 #include <stdio.h>
 #include <ctype.h>
 #include <limits.h>
-#include <string.h>
-#include "sort.h"
+
 enum {
     OK = 0,
     NUM_END = 1,
@@ -32,5 +31,6 @@ int print_file(char *filename);
 int generate_file(char *filename, int size);
 int load_file(char *filename, Stack *pstack);
 double meashure_time(int func_number, Stack *source);
+int number_length(long long number);
 int get_number(int *result);
 int get_step(int n);

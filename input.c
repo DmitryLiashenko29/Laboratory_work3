@@ -1,5 +1,10 @@
 #include "input.h"
+#include <stdio.h>
+#include <ctype.h>
+#include <limits.h>
+#include <stdlib.h>
 #include <time.h>
+#include "sort.h" 
 
 int write_file(char *filename, Stack *pstack, char *mode)
 {
@@ -161,11 +166,22 @@ double meashure_time(int func_number, Stack *work)
             merge_sort(work);
             break;
     }
-    
     clock_gettime(CLOCK_MONOTONIC_RAW, &end);
     double time = (end.tv_sec - start.tv_sec) + (end.tv_nsec - start.tv_nsec) / 1e9;
     clear_stack(work);
     return time;
+}
+
+int number_length(long long number)
+{
+    int length = (number < 0);
+
+    do {
+        ++length;
+        number /= 10;
+    } while (number != 0);
+
+    return length;
 }
 
 int get_step(int n)
