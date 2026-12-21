@@ -1,4 +1,8 @@
 #include "stack.h"
+#include <stdbool.h>
+
+static void merge(Stack *pstack1, Stack *pstack2, Stack *merge_stack);
+static void split_stack(Stack *pstack, Stack *left_stack, Stack *right_stack);
 
 void insertion_sort(Stack *main)
 {
@@ -40,7 +44,7 @@ void merge(Stack *sorted1, Stack *sorted2, Stack *merge_stack)
     {
         int elem1 = pop(sorted1);
         int elem2 = pop(sorted2);
-        if (elem1 < elem2)
+        if (elem1 <= elem2)
         {
             push(&temp, elem1);
             push(sorted2, elem2);
