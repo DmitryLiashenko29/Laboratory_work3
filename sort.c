@@ -12,10 +12,14 @@ void insertion_sort(Stack *main)
     temp.top = NULL;
     while (main->top != NULL)
     {
-        int main_elem = pop(main);
+        int main_elem;
+        pop(main, &main_elem);
+
         while (sorted.top != NULL)
         {
-            int sorted_elem = pop(&sorted);
+            int sorted_elem;
+            pop(&sorted, &sorted_elem);
+
             if (sorted_elem <= main_elem)
             {
                 push(&sorted, sorted_elem);
@@ -27,12 +31,16 @@ void insertion_sort(Stack *main)
 
         while (temp.top != NULL)
         {
-            push(&sorted, pop(&temp));
+            int temp_elem;
+            pop(&temp, &temp_elem);
+            push(&sorted, temp_elem);
         }
     }
     while (sorted.top != NULL)
     {
-        push(main, pop(&sorted));
+        int sorted_elem;
+        pop(&sorted, &sorted_elem);
+        push(main, sorted_elem);
     }
 }
 
@@ -42,8 +50,12 @@ void merge(Stack *sorted1, Stack *sorted2, Stack *merge_stack)
     temp.top = NULL;
     while (sorted1->top != NULL && sorted2->top != NULL)
     {
-        int elem1 = pop(sorted1);
-        int elem2 = pop(sorted2);
+        int elem1;
+        pop(sorted1, &elem1);
+
+        int elem2;
+        pop(sorted2, &elem2);
+
         if (elem1 <= elem2)
         {
             push(&temp, elem1);
@@ -58,17 +70,23 @@ void merge(Stack *sorted1, Stack *sorted2, Stack *merge_stack)
 
     while (sorted1->top != NULL)
     {
-        push(&temp, pop(sorted1));
+        int elem1;
+        pop(sorted1, &elem1);
+        push(&temp, elem1);
     }
 
     while (sorted2->top != NULL)
     {
-        push(&temp, pop(sorted2));
+        int elem2;
+        pop(sorted2, &elem2);
+        push(&temp, elem2);
     }
 
     while (temp.top != NULL)
     {
-        push(merge_stack, pop(&temp));
+        int telem;
+        pop(&temp, &telem);
+        push(merge_stack, telem);
     }
 }
 
@@ -76,10 +94,14 @@ void split_stack(Stack *pstack, Stack *left_stack, Stack *right_stack)
 {
     while (pstack->top != NULL)
     {
-        push(left_stack, pop(pstack));
+        int le;
+        pop(pstack, &le);
+        push(left_stack, le);
         if (pstack->top != NULL)
         {
-            push(right_stack, pop(pstack));
+            int re;
+            pop(pstack, &re);
+            push(right_stack, re);
         }
     }
 }
@@ -90,7 +112,8 @@ void merge_sort(Stack *pstack)
     {
         return;
     }
-    int x = pop(pstack);
+    int x;
+    pop(pstack, &x);
     bool empty = (pstack->top == NULL);
     push(pstack, x);
     if (empty)
